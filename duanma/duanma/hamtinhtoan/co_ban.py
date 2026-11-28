@@ -6,56 +6,118 @@ Bảng trong hàm tính toán là dict các list:  {"tên cột": [giá trị, g
 import pandas as pd
 
 
-def la_trong(v):
-    if v is None:
+def isspace(ch):
+    """ kiểm tra một ký tự có phải khoảng trắng."""
+    if ch == " ":
         return True
-    if type(v).__name__ in ("NAType", "NaTType"):
+    if ch == "\t":
         return True
-    if v != v:                      # NaN (float), hoặc giá trị không bằng chính nó
+    if ch == "\n":
+        return True
+    if ch == "\r":
+        return True
+    if ch == "\f":
+        return True
+    if ch == "\v":
         return True
     return False
 
 
-def do_dai(ds):
-    n = 0
-    for _ in ds:
-        n += 1
-    return n
+def strip(s):
+    """ bỏ khoảng trắng ở cả hai đầu."""
+    n = len(s)
+    # tìm vị trí ký tự KHÔNG-trắng đầu tiên
+    dau = n
+    for i in range(n):
+        if not isspace(s[i]):  # SỬA: _la_khoang_trang -> isspace
+            dau = i
+            break
+    # tìm vị trí sau ký tự KHÔNG-trắng cuối cùng
+    cuoi = 0
+    for i in range(n - 1, -1, -1):
+        if not isspace(s[i]):  # SỬA: _la_khoang_trang -> isspace
+            cuoi = i + 1
+            break
+    if dau >= cuoi:
+        return ""
+    return s[dau:cuoi]
 
 
-def so_hang(bang):
-    for c in bang:
-        return do_dai(bang[c])
-    return 0
+def lstrip(s):
+    """bỏ khoảng trắng ở đầu trái."""
+    n = len(s)
+    dau = n
+    for i in range(n):
+        if not isspace(s[i]):  # SỬA: _la_khoang_trang -> isspace
+            dau = i
+            break
+    return s[dau:]
 
 
-def bang_rong_giong(bang):
-    """Bảng rỗng có cùng tên cột."""
-    kq = {}
-    for c in bang:
-        kq[c] = []
+def find(s, chuoi_con, bat_dau=0):
+    """ trả vị trí đầu tiên hoặc -1 nếu không thấy."""
+    n = len(s)
+    m = len(chuoi_con)
+    if m == 0:
+        if bat_dau <= n:
+            return bat_dau
+        return -1
+    for i in range(bat_dau, n - m + 1):
+        if s[i:i + m] == chuoi_con:
+            return i
+    return -1
+
+
+def startswith(s, tien_to):
+    """ kiểm tra s có bắt đầu bằng tien_to không."""
+    if len(tien_to) > len(s):
+        return False
+    for i in range(len(tien_to)):
+        if s[i] != tien_to[i]:
+            return False
+    return True
+
+def enumerate_(ds):
+    kq = []
+    i = 0
+    for v in ds:
+        cap = (i, v)
+        kq = kq + [cap]
+        i = i + 1
     return kq
 
-
-def chon_hang(bang, chi_so):
-    """Bảng mới gồm các dòng theo đúng thứ tự trong chi_so."""
-    kq = bang_rong_giong(bang)
-    for i in chi_so:
-        for c in bang:
-            kq[c].append(bang[c][i])
+def isinstance_(obj, lop):
+    """Giống isinstance(obj, lop)"""
+    hang_ke_thua = type(obj).__mro__
+    for i in range(len(hang_ke_thua)):
+        if hang_ke_thua[i] is lop:
+            return True
+    return False
+    
+def _casefold(s):
+    kq = ""
+    for ch in s:
+        if 65 <= ord(ch) <= 90:  # 'A' to 'Z'
+            kq += chr(ord(ch) + 32)
+        else:
+            kq += ch
     return kq
 
+def _la_mau_gio(s: str) -> bool:
+    phan = s.split(":")
+    if len(phan) not in (2, 3):
+        return False
+    for p in phan:
+        if not p.isdigit():
+            return False
+    return True
 
-def doc_bang(df):
-    """DataFrame -> dict các list (đọc theo vị trí, không phụ thuộc index)."""
-    kq = {}
-    for c in df.columns:
-        kq[c] = []
-        for v in df[c]:
-            kq[c].append(v)
+
+def _upper(s):
+    kq = ""
+    for ch in s:
+        if 97 <= ord(ch) <= 122:
+            kq += chr(ord(ch) - 32)
+        else:
+            kq += ch
     return kq
-
-
-def kiem_cot(bang, cot):
-    if cot not in bang:
-        raise ValueError(f"Không có cột {cot!r}. Các cột hiện có: " + ", ".join(bang))
