@@ -9,7 +9,7 @@ import numbers
 import re
 import unicodedata
 from datetime import date, datetime, time
-from ham_cac_phuong_thuc import isinstance_, _casefold, strip, _la_mau_gio
+from ham_cac_phuong_thuc import isinstance_, _casefold, strip, _la_mau_gio, enumerate_
 
 import pandas as pd
 
@@ -69,7 +69,7 @@ def parse_time(value):
     if not (0 <= h < 24 and 0 <= m < 60 and 0 <= s < 60):
         raise ValueError(f"Giờ không hợp lệ: {value!r}")
     return f"{h:02d}:{m:02d}:{s:02d}"
-    
+
 
 
 def _ep_int(v):
