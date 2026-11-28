@@ -21,13 +21,13 @@ def strip(s):
     # tìm vị trí ký tự KHÔNG-trắng đầu tiên
     dau = n
     for i in range(n):
-        if not _la_khoang_trang(s[i]):
+        if not isspace(s[i]):
             dau = i
             break
     # tìm vị trí sau ký tự KHÔNG-trắng cuối cùng
     cuoi = 0
     for i in range(n - 1, -1, -1):
-        if not _la_khoang_trang(s[i]):
+        if not isspace(s[i]):
             cuoi = i + 1
             break
     if dau >= cuoi:
@@ -40,7 +40,7 @@ def lstrip(s):
     n = len(s)
     dau = n
     for i in range(n):
-        if not _la_khoang_trang(s[i]):
+        if not isspace(s[i]):
             dau = i
             break
     return s[dau:]
@@ -80,8 +80,14 @@ def enumerate_(ds):
     # hamtinhtoan/co_ban.py — thêm vào cuối file
 
 def isinstance_(obj, lop):
-    """Giống isinstance(obj, lop) — dùng type + __mro__ + for/if/len."""
+    """Kiểm tra kiểu dữ liệu, hỗ trợ một lớp hoặc tuple các lớp."""
     hang_ke_thua = type(obj).__mro__
+    if type(lop) is tuple:
+        for lop_con in lop:
+            for i in range(len(hang_ke_thua)):
+                if hang_ke_thua[i] is lop_con:
+                    return True
+        return False
     for i in range(len(hang_ke_thua)):
         if hang_ke_thua[i] is lop:
             return True
