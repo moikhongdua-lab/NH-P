@@ -90,7 +90,7 @@ def hien_luu_y_kieu():
 def trang_menu():
     st.subheader("Menu")
     cot = st.columns(4)
-    nut = [("✏️ Chọn sửa", "sua"), ("➕ Chọn thêm", "them"), ("🗑️ Chọn xóa", "xoa"), ("🔍 Tìm kiếm", "timkiem")]
+    nut = [("sửa", "sua"), ("thêm", "them"), ("xóa", "xoa"), ("Tìm kiếm", "timkiem")]
     for c, (nhan, trang) in zip(cot, nut):
         if c.button(nhan, key="menu_" + trang):
             chuyen(trang)
