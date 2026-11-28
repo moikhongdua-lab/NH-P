@@ -32,7 +32,7 @@ def la_ca_dem(bat_dau, ket_thuc) -> bool:
     return _phut(kt) < _phut(bd)
 
 
-def so_gio_lam(vao, ra, ca_dem: bool = False) -> float | None:
+def so_gio_lam(vao, ra, ca_dem: bool = False):
     """Số giờ làm. Thiếu giờ vào/ra -> None.
     Giờ vào = giờ ra, hoặc ra < vào ở ca không phải ca đêm, hoặc quá GIO_TOI_DA -> ValueError."""
     vao, ra = parse_time(vao), parse_time(ra)
@@ -51,7 +51,7 @@ def so_gio_lam(vao, ra, ca_dem: bool = False) -> float | None:
     return gio
 
 
-def tinh_cong(vao, ra, he_so, ca_dem: bool = False) -> float | None:
+def tinh_cong(vao, ra, he_so, ca_dem: bool = False):
     """giờ <= 8: giờ/8 * HeSoCa;  giờ > 8: 1*HeSoCa + (giờ-8)/8 * 1.5."""
     gio = so_gio_lam(vao, ra, ca_dem)
     if gio is None or la_null(he_so):

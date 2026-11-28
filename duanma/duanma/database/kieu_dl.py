@@ -31,8 +31,7 @@ _MAU_GIO = re.compile(r"^\d{1,2}:\d{2}(:\d{2})?$")
 def la_null(v) -> bool:
     if v is None or v is pd.NA or v is pd.NaT:
         return True
-    # Sử dụng strip() và _casefold() thay cho .strip() và .lower()
-    if isinstance(v, str): 
+    if isinstance_(v, str): 
         return _casefold(strip(v)) in _CHUOI_NULL
     try:
         return bool(pd.isna(v))
@@ -53,7 +52,7 @@ def bo_dau(s) -> str:
     return "".join(kq)
 
 
-ddef parse_time(value) -> str | None:
+ddef parse_time(value):
     """Chuẩn hóa về 'HH:MM:SS'. Nhận 'HH:MM', 'HH:MM:SS', datetime.time, datetime, Timestamp."""
     if la_null(value):
         return None
@@ -91,7 +90,6 @@ def _ep_float(v):
         raise ValueError(f"không phải số: {v!r}")
         
     try:
-        # Dùng strip(v) tự viết thay cho v.strip()
         f = float(strip(v)) if isinstance_(v, str) else float(v)
     except (TypeError, ValueError):
         raise ValueError(f"không phải số: {v!r}") from None
