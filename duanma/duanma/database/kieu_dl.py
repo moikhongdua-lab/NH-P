@@ -52,13 +52,13 @@ def bo_dau(s) -> str:
     return "".join(kq)
 
 
-ddef parse_time(value):
+def parse_time(value):
     """Chuẩn hóa về 'HH:MM:SS'. Nhận 'HH:MM', 'HH:MM:SS', datetime.time, datetime, Timestamp."""
     if la_null(value):
         return None
-    if isinstance_(value, (time, datetime, pd.Timestamp)):
-        return f"{value.hour:02d}:{value.minute:02d}:{value.second:02d}"   
-    parts = strip(f"{value}").split(":")
+    if isinstance(value, (time, datetime, pd.Timestamp)):
+        return f"{value.hour:02d}:{value.minute:02d}:{value.second:02d}"
+    parts = str(value).strip().split(":")
     if len(parts) not in (2, 3):
         raise ValueError(f"Giờ không hợp lệ: {value!r}")
     try:
@@ -69,6 +69,7 @@ ddef parse_time(value):
     if not (0 <= h < 24 and 0 <= m < 60 and 0 <= s < 60):
         raise ValueError(f"Giờ không hợp lệ: {value!r}")
     return f"{h:02d}:{m:02d}:{s:02d}"
+    
 
 
 def _ep_int(v):
