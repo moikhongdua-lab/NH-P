@@ -12,6 +12,11 @@ from ham_cac_phuong_thuc import (
     enumerate_,
 )
 
+_strip = strip
+_find = find
+_startswith = startswith
+_la_isspace = isspace
+
 _NHAY = {"'": "'", '"': '"', "‘": "’", "“": "”"}      # ký tự mở nháy -> ký tự đóng
 _PHEP_TOAN = (">=", "<=", "!=", "==", ">", "<", "=")
 
