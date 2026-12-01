@@ -1,5 +1,6 @@
 import pandas as pd
 from database.kieu_dl import ep_kieu, parse_time, la_null
+from ham_cac_phuong_thuc import split, join, get, copy_list
 
 GIO_CHUAN = 8.0        # 1 công = 8 giờ
 HE_SO_TANG_CA = 1.5    # giờ vượt 8h; KHÔNG nhân HeSoCa
@@ -20,13 +21,20 @@ SCHEMA_CHAMCONG = {
 
 
 def _phut(t: str) -> float:
-    h, m, s = (int(x) for x in t.split(":"))
+    phan = split(t, ":")
+    so = []
+    for x in phan:
+        so.append(int(x))
+    h = so[0]
+    m = so[1]
+    s = so[2]
     return h * 60 + m + s / 60
 
 
 def la_ca_dem(bat_dau, ket_thuc) -> bool:
     """Ca qua đêm: giờ kết thúc nhỏ hơn giờ bắt đầu (vd 19:00 -> 05:00)."""
-    bd, kt = parse_time(bat_dau), parse_time(ket_thuc)
+    bd = parse_time(bat_dau)
+    kt = parse_time(ket_thuc)
     if bd is None or kt is None:
         return False
     return _phut(kt) < _phut(bd)
@@ -35,10 +43,12 @@ def la_ca_dem(bat_dau, ket_thuc) -> bool:
 def so_gio_lam(vao, ra, ca_dem: bool = False):
     """Số giờ làm. Thiếu giờ vào/ra -> None.
     Giờ vào = giờ ra, hoặc ra < vào ở ca không phải ca đêm, hoặc quá GIO_TOI_DA -> ValueError."""
-    vao, ra = parse_time(vao), parse_time(ra)
+    vao = parse_time(vao)
+    ra = parse_time(ra)
     if vao is None or ra is None:
         return None
-    p_vao, p_ra = _phut(vao), _phut(ra)
+    p_vao = _phut(vao)
+    p_ra = _phut(ra)
     if p_ra == p_vao:
         raise ValueError(f"giờ vào và giờ ra trùng nhau ({vao}), cần người kiểm tra lại")
     if p_ra < p_vao:
@@ -64,23 +74,37 @@ def tinh_cong(vao, ra, he_so, ca_dem: bool = False):
 
 def cap_nhat_cong(chamcong: pd.DataFrame, calamviec: pd.DataFrame) -> pd.DataFrame:
     """Tính lại cột Cong cho toàn bộ BANGCHAMCONG. Gom hết lỗi giờ rồi báo một lần."""
+    # Tra cứu ca: MaCa -> (HeSoCa, có phải ca đêm không)
+    ca_ma = copy_list(calamviec["MaCa"])
+    ca_hs = copy_list(calamviec["HeSoCa"])
+    ca_bd = copy_list(calamviec["GioBatDau"])
+    ca_kt = copy_list(calamviec["GioKetThuc"])
     ca = {}
-    for ma, hs, bd, kt in zip(calamviec["MaCa"], calamviec["HeSoCa"],
-                              calamviec["GioBatDau"], calamviec["GioKetThuc"]):
-        ca[int(ma)] = (hs, la_ca_dem(bd, kt))
+    for i in range(len(ca_ma)):
+        ca[int(ca_ma[i])] = (ca_hs[i], la_ca_dem(ca_bd[i], ca_kt[i]))
 
-    chamcong = chamcong.copy()
-    cong, loi = [], []
-    for ma_cc, vao, ra, ma_ca, ngay in zip(chamcong["MaCC"], chamcong["GioVaoThucTe"],
-                                           chamcong["GioRaThucTe"], chamcong["MaCa"],
-                                           chamcong["NgayChamCong"]):
-        he_so, dem = ca.get(int(ma_ca), (None, False))
+    # Sao chép bảng chấm công để không sửa vào bảng của người gọi
+    du_lieu = {}
+    for c in chamcong:
+        du_lieu[c] = copy_list(chamcong[c])
+    chamcong_moi = pd.DataFrame(du_lieu)
+
+    cc_ma_cc = copy_list(chamcong["MaCC"])
+    cc_vao = copy_list(chamcong["GioVaoThucTe"])
+    cc_ra = copy_list(chamcong["GioRaThucTe"])
+    cc_ma_ca = copy_list(chamcong["MaCa"])
+    cc_ngay = copy_list(chamcong["NgayChamCong"])
+
+    cong = []
+    loi = []
+    for i in range(len(cc_ma_cc)):
+        he_so, dem = get(ca, int(cc_ma_ca[i]), (None, False))
         try:
-            cong.append(tinh_cong(vao, ra, he_so, dem))
+            cong.append(tinh_cong(cc_vao[i], cc_ra[i], he_so, dem))
         except ValueError as e:
-            loi.append(f"  chấm công MaCC={ma_cc} (ngày {str(ngay)[:10]}): {e}")
+            loi.append(f"  chấm công MaCC={cc_ma_cc[i]} (ngày {str(cc_ngay[i])[:10]}): {e}")
             cong.append(None)
-    if loi:
-        raise ValueError("Giờ chấm công không hợp lệ:\n" + "\n".join(loi))
-    chamcong["Cong"] = cong
-    return ep_kieu("BANGCHAMCONG", chamcong)
+    if len(loi) > 0:
+        raise ValueError("Giờ chấm công không hợp lệ:\n" + join("\n", loi))
+    chamcong_moi["Cong"] = cong
+    return ep_kieu("BANGCHAMCONG", chamcong_moi)
