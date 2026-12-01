@@ -187,3 +187,10 @@ def copy_dict(d):
     for k in d:
         kq[k] = d[k]
     return kq
+
+def in_list(x, ds):
+    """Thay cho 'x in ds' với list/tuple/set."""
+    for v in ds:
+        if v == x:
+            return True
+    return False
