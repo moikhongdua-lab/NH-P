@@ -120,3 +120,70 @@ def _upper(s):
         else:
             kq += ch
     return kq
+
+def contains(s, chuoi_con):
+    """Thay cho 'chuoi_con in s' (kiểm tra chuỗi con)."""
+    return find(s, chuoi_con) != -1
+
+
+def split(s, sep, maxsplit=-1):
+    """Tách chuỗi theo sep. maxsplit < 0 nghĩa là tách hết."""
+    m = len(sep)
+    if m == 0:
+        raise ValueError("separator rỗng")
+    kq = []
+    vt = 0
+    dem = 0
+    while maxsplit < 0 or dem < maxsplit:
+        p = find(s, sep, vt)
+        if p == -1:
+            break
+        kq.append(s[vt:p])
+        vt = p + m
+        dem = dem + 1
+    kq.append(s[vt:])
+    return kq
+
+
+def join(sep, ds):
+    """Nối các chuỗi trong ds bằng sep."""
+    kq = ""
+    i = 0
+    for v in ds:
+        if i > 0:
+            kq = kq + sep
+        kq = kq + v
+        i = i + 1
+    return kq
+
+
+def get(d, khoa, mac_dinh=None):
+    """Thay cho d.get(khoa, mac_dinh)."""
+    for k in d:
+        if k == khoa:
+            return d[k]
+    return mac_dinh
+
+
+def items(d):
+    """Thay cho d.items(): trả list các cặp (khóa, giá trị)."""
+    kq = []
+    for k in d:
+        kq.append((k, d[k]))
+    return kq
+
+
+def copy_list(ds):
+    """Thay cho list(x): sao chép thành list mới."""
+    kq = []
+    for v in ds:
+        kq.append(v)
+    return kq
+
+
+def copy_dict(d):
+    """Thay cho dict(x): sao chép thành dict mới."""
+    kq = {}
+    for k in d:
+        kq[k] = d[k]
+    return kq
